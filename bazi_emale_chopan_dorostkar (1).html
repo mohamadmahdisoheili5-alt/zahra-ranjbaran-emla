@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بازی املای چوپان درستکار</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#e7f7ff,#fff6d9);color:#243447;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.card{width:min(680px,100%);background:#fff;border-radius:25px;padding:24px;box-shadow:0 12px 35px #2342; text-align:center}
+h1{color:#26734d;margin:4px 0 8px;font-size:clamp(24px,5vw,34px)}
+.sub{color:#617080;margin:0 0 20px}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-weight:bold}
+.pill{background:#edf8f1;border-radius:30px;padding:9px 14px}
+.progress{height:10px;background:#edf0f3;border-radius:20px;overflow:hidden;margin:12px 0 22px}
+.bar{height:100%;width:0;background:#48a879;transition:width .25s}
+.prompt{font-size:21px;margin:12px 0 18px;line-height:1.8}
+.word{font-size:34px;color:#245b91;font-weight:bold;margin:8px 0}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:15px;padding:15px 10px;font-size:19px;background:#eef5ff;color:#244b78;transition:.15s}
+button:hover{transform:translateY(-2px);filter:brightness(.97)}
+.option:disabled{cursor:default;transform:none}
+.correct{background:#dff6e7!important;color:#17633a!important}
+.wrong{background:#ffe5e5!important;color:#a52a2a!important}
+#feedback{min-height:32px;margin:18px 0 8px;font-size:18px;font-weight:bold}
+.main{background:#268457;color:white;padding:13px 28px;margin-top:8px}
+.small{font-size:14px;color:#74808b;margin-top:18px;line-height:1.8}
+@media(max-width:480px){.options{grid-template-columns:1fr}.card{padding:18px}.prompt{font-size:18px}.word{font-size:30px}}
+</style>
+</head>
+<body>
+<main class="card">
+  <div style="font-size:44px" aria-hidden="true">🐑 🌿</div>
+  <h1>بازی املای چوپان درستکار</h1>
+  <p class="sub">کلمات را با دقت بخوان و املای درست را انتخاب کن.</p>
+  <div class="top"><span class="pill" id="counter">سؤال ۱ از ۱۰</span><span class="pill" id="score">امتیاز: ۰</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <section id="game">
+    <div class="prompt" id="prompt">کدام کلمه درست نوشته شده است؟</div>
+    <div class="word" id="hint">🐏</div>
+    <div class="options" id="options"></div>
+    <div id="feedback" aria-live="polite"></div>
+    <button class="main" id="next" style="display:none">سؤال بعدی</button>
+  </section>
+  <section id="end" style="display:none">
+    <div style="font-size:56px">🏆</div>
+    <h2>آفرین! بازی تمام شد.</h2>
+    <p id="result" style="font-size:22px"></p>
+    <button class="main" onclick="restart()">دوباره بازی کن</button>
+  </section>
+  <p class="small">این بازی تمرینی و بر پایه واژه‌های مرتبط با درس «چوپان درستکار» است.</p>
+</main>
+<script>
+const questions = [
+ {e:"چوپان",o:["چوپان","چوپانن","چوپانگ","چوپون"]},
+ {e:"گوسفند",o:["گوسپند","گوسفند","گوسفنذ","گوسفندد"]},
+ {e:"درستکار",o:["درستکار","درستگار","درست کارر","درستکارر"]},
+ {e:"گله",o:["گله","قله","گِلهه","گلا"]},
+ {e:"گرگ",o:["گرق","گرگ","گورگ","گرگگ"]},
+ {e:"امانت",o:["امانت","امانتت","امانتد","امانتت"]},
+ {e:"دشت",o:["دشت","دشث","دشتت","دسht"]},
+ {e:"راستگو",o:["راستقو","راستگو","راست گوء","راستگوو"]},
+ {e:"مهربان",o:["مهربان","مهربون","مهرابان","مهربانن"]},
+ {e:"نگهبانی",o:["نگهبانی","نگهبانیی","نگه بانیی","نگهبانى"]}
+];
+let index=0, score=0, locked=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function render(){
+ locked=false;
+ const q=questions[index];
+ $("counter").textContent=`سؤال ${index+1} از ${questions.length}`;
+ $("score").textContent=`امتیاز: ${score}`;
+ $("bar").style.width=`${index/questions.length*100}%`;
+ $("prompt").textContent="کدام کلمه درست نوشته شده است؟";
+ $("hint").textContent=["🐑","🌱","⭐","🐏","🌳"][index%5];
+ $("feedback").textContent="";
+ $("next").style.display="none";
+ $("options").innerHTML="";
+ shuffle(q.o).forEach(word=>{
+   const b=document.createElement("button");
+   b.className="option"; b.textContent=word;
+   b.onclick=()=>choose(b,word,q.e);
+   $("options").appendChild(b);
+ });
+}
+function choose(btn,word,answer){
+ if(locked)return; locked=true;
+ const buttons=[...document.querySelectorAll(".option")];
+ buttons.forEach(b=>{b.disabled=true;if(b.textContent===answer)b.classList.add("correct")});
+ if(word===answer){score++;$("feedback").textContent="آفرین! پاسخ درست است 🌟";$("feedback").style.color="#187044"}
+ else{$("feedback").textContent=`اشکالی ندارد! املای درست «${answer}» است.`;$("feedback").style.color="#a52a2a";btn.classList.add("wrong")}
+ $("score").textContent=`امتیاز: ${score}`;
+ $("next").style.display="inline-block";
+ $("next").textContent=index===questions.length-1?"دیدن نتیجه":"سؤال بعدی";
+}
+$("next").onclick=()=>{
+ index++;
+ if(index>=questions.length){
+  $("game").style.display="none";$("end").style.display="block";
+  $("bar").style.width="100%";
+  $("result").textContent=`از ${questions.length} سؤال، ${score} پاسخ درست دادی.`;
+ }else render();
+};
+function restart(){index=0;score=0;$("game").style.display="block";$("end").style.display="none";render()}
+render();
+</script>
+</body>
+</html>
