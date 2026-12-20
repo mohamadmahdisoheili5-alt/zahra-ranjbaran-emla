@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چالش دانایی در شب یلدا | پایه دوم</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap');
+:root{--red:#c83d45;--green:#176b50;--gold:#f4c65e;--ink:#392d2b;--cream:#fff8e9}
+*{box-sizing:border-box}body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:radial-gradient(circle at top,#fff0c8,#f8d9c5 65%,#e9c2a6);color:var(--ink);min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;color:#6d342e;font-weight:800;font-size:13px}
+.brand{background:#fffaf0dd;border:2px solid #e9b95b;border-radius:24px;padding:20px;text-align:center;box-shadow:0 8px 22px #7a3b2520;margin-top:14px}
+.fruit{font-size:42px;letter-spacing:8px}.eyebrow{color:var(--green);font-weight:800}.brand h1{margin:7px 0;color:var(--red);font-size:clamp(25px,6vw,38px)}.brand p{margin:4px}
+.panel{background:#fffdf7;border:2px solid #e7c27c;border-radius:22px;padding:20px;margin-top:16px;box-shadow:0 8px 22px #7a3b2515}
+button{font:inherit;border:0;border-radius:14px;padding:12px 18px;background:var(--green);color:white;font-weight:800;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--red);width:100%;margin-top:15px}.stage-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.stage{background:#fff4dc;border:2px solid #e9c77f;border-radius:16px;padding:14px;text-align:center}.stage.locked{opacity:.5}.stage strong{display:block;margin:6px 0}.stage small{color:#725d4b}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#725d4b;font-weight:700;font-size:13px}
+.progress{height:9px;background:#f1e4cf;border-radius:20px;overflow:hidden;margin:14px 0}.bar{height:100%;background:var(--green);width:0;transition:width .2s}
+.q{font-size:20px;font-weight:800;line-height:1.9;margin:16px 0}.answers{display:grid;gap:10px}.answer{width:100%;text-align:right;background:#fff4df;color:var(--ink);border:2px solid #ead2a5}.answer.correct{background:#e2f5e9;border-color:#2a9d62}.answer.wrong{background:#fde7e5;border-color:#d65a55}.feedback{min-height:30px;font-weight:800;margin:12px 0}.next{width:100%;margin-top:8px}.hidden{display:none!important}.score{font-size:30px;color:var(--green);font-weight:800;text-align:center}.footer{text-align:center;font-size:12px;color:#75483e;padding:18px 0}
+@media(max-width:440px){.wrap{padding:12px}.panel{padding:15px}.stage-grid{gap:8px}.stage{padding:10px}.q{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>🍉 جشن یادگیری و شادی</span><span>🌙 شب یلدا</span></div>
+  <header class="brand">
+    <div class="fruit">🍉 🍎 🍇</div>
+    <div class="eyebrow">بازی آموزشی ویژه دانش‌آموزان پایه دوم</div>
+    <h1>چالش دانایی در شب یلدا</h1>
+    <p>چهار مرحله هیجان‌انگیز؛ از فارسی تا هدیه‌های آسمان</p>
+    <p><b>نام طراح: زهرا رنجبران</b></p>
+  </header>
+
+  <section id="home" class="panel">
+    <h2>به جشن دانایی خوش آمدی! 🎉</h2>
+    <p>در هر مرحله به ۱۰ پرسش پاسخ بده. با پاسخ درست امتیاز می‌گیری و راه مرحله بعد برایت باز می‌شود.</p>
+    <div class="stage-grid">
+      <div class="stage"><div>📚</div><strong>مرحله اول: فارسی</strong><small>املای درست کلمات</small></div>
+      <div class="stage locked"><div>🔢</div><strong>مرحله دوم: ریاضی</strong><small>یکان، دهگان و صدگان</small></div>
+      <div class="stage locked"><div>🚑</div><strong>مرحله سوم: علوم</strong><small>نشانه‌ها و آشنایی با محیط</small></div>
+      <div class="stage locked"><div>🌟</div><strong>مرحله چهارم: هدیه‌ها</strong><small>قرآن و پیامبران</small></div>
+    </div>
+    <button class="primary" onclick="startStage(0)">شروع بازی 🍉</button>
+  </section>
+
+  <section id="game" class="panel hidden">
+    <div class="meta"><span id="stageName"></span><span id="counter"></span><span id="scoreNow"></span></div>
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <div id="question" class="q"></div>
+    <div id="answers" class="answers"></div>
+    <div id="feedback" class="feedback" aria-live="polite"></div>
+    <button id="next" class="next hidden" onclick="nextQuestion()">پرسش بعدی ←</button>
+    <div class="footer">نام طراح: زهرا رنجبران</div>
+  </section>
+
+  <section id="result" class="panel hidden">
+    <h2 id="resultTitle">آفرین! 🌟</h2>
+    <div id="resultScore" class="score"></div>
+    <p id="resultText" style="text-align:center"></p>
+    <button id="continue" class="primary" onclick="continueGame()">ادامه بازی</button>
+    <button class="primary" style="background:#8b6b48" onclick="showHome()">بازگشت به صفحه مراحل</button>
+    <div class="footer">نام طراح: زهرا رنجبران</div>
+  </section>
+  <div class="footer">🍎 با آرزوی شب یلدایی شاد و پر از دانایی 🍉<br>طراح: زهرا رنجبران</div>
+</div>
+<script>
+const stages=[
+{title:"مرحله اول: فارسی و املا",qs:[
+["کدام کلمه درست نوشته شده است؟",["خاهر","خواهر","خاهَر","خوهَر"],1],
+["کدام کلمه درست نوشته شده است؟",["مدرسه","مدرثه","مَدرسه","مدرزه"],0],
+["کدام کلمه درست نوشته شده است؟",["گنجشگ","گنجشک","گنجشگک","گنچشک"],1],
+["کدام کلمه درست نوشته شده است؟",["آسمان","آصمان","آسمون","عسمان"],0],
+["کدام کلمه درست نوشته شده است؟",["کتاب‌خانه","کتابخانه","کتابخونه","کطابخانه"],1],
+["کدام کلمه درست نوشته شده است؟",["دانش‌آموز","دانشاموز","دانش‌آموس","دانشاموس"],0],
+["کدام کلمه با «ص» نوشته می‌شود؟",["سندوق","صندوق","ثندوق","سَندوق"],1],
+["کدام کلمه درست نوشته شده است؟",["مهربانی","مهر بانی","مهربانیی","مهر‌بانی"],0],
+["کدام کلمه درست نوشته شده است؟",["بهار","بهارر","بههار","بَهارر"],0],
+["کدام کلمه درست نوشته شده است؟",["قصه","قسه","غصه","کصه"],0]
+]},
+{title:"مرحله دوم: ریاضی",qs:[
+["عدد ۳۴۲ چند صدتایی دارد؟",["۲","۳","۴","۳۴"],1],
+["در عدد ۳۴۲ رقم یکان کدام است؟",["۳","۴","۲","۳۴"],2],
+["در عدد ۳۴۲ رقم دهگان کدام است؟",["۳","۴","۲","۴۲"],1],
+["عدد «پانصد و شصت و هفت» کدام است؟",["۵۷۶","۵۶۷","۶۷۵","۵۶۰"],1],
+["ارزش رقم ۸ در عدد ۱۸۴ چیست؟",["۸","۸۰","۸۰۰","۱۸"],1],
+["کدام عدد ۶ صدتایی، ۲ ده‌تایی و ۵ یکی دارد؟",["۶۲۵","۶۵۲","۲۶۵","۵۲۶"],0],
+["عدد ۴۰۹ چند ده‌تایی کامل دارد؟",["۴","۹","۰","۴۰"],3],
+["کدام عدد از همه بزرگ‌تر است؟",["۲۹۸","۳۰۱","۲۸۹","۱۹۹"],1],
+["عدد بعد از ۳۹۹ کدام است؟",["۳۹۸","۴۰۰","۳۹۰","۴۰۹"],1],
+["در عدد ۷۲۶، رقم ۷ در چه مرتبه‌ای است؟",["یکان","دهگان","صدگان","هزارگان"],2]
+]},
+{title:"مرحله سوم: علوم تجربی",qs:[
+["وقتی صدای آژیر آمبولانس را می‌شنویم، چه کاری درست است؟",["راه را برای عبور آن باز کنیم","دنبالش بدویم","جلوی آن بایستیم","با آن مسابقه بدهیم"],0],
+["شماره آتش‌نشانی در ایران کدام است؟",["۱۱۰","۱۱۵","۱۲۵","۱۱۸"],2],
+["برای خبر کردن اورژانس در ایران با چه شماره‌ای تماس می‌گیریم؟",["۱۱۵","۱۲۵","۱۱۰","۱۱۲"],0],
+["چراغ قرمز راهنمایی چه پیامی دارد؟",["حرکت کن","ایست","سریع‌تر برو","بوق بزن"],1],
+["کدام وسیله برای دیدن چیزهای خیلی ریز به کار می‌رود؟",["ذره‌بین","تلسکوپ","دوربین","خط‌کش"],0],
+["برای سالم ماندن باید کدام کار را انجام دهیم؟",["دست‌ها را بشوییم","آب آلوده بنوشیم","غذای مانده بخوریم","زباله را روی زمین بریزیم"],0],
+["کدام جانور در آب زندگی می‌کند؟",["ماهی","گنجشک","گربه","اسب"],0],
+["کدام مورد منبع نور است؟",["خورشید","سنگ","مداد","کتاب"],0],
+["برای عبور امن از خیابان بهتر است از کجا برویم؟",["وسط خیابان","خط‌کشی عابر پیاده","پشت خودروها","هرجایی"],1],
+["وقتی زنگ خطر یا هشدار را می‌شنویم، بهتر است چه کنیم؟",["بی‌توجه باشیم","با آرامش به راهنمایی بزرگ‌ترها عمل کنیم","شوخی کنیم","پنهان شویم و کسی را خبر نکنیم"],1]
+]},
+{title:"مرحله چهارم: هدیه‌های آسمان",qs:[
+["کتاب آسمانی مسلمانان چیست؟",["قرآن","شاهنامه","مثنوی","دیوان حافظ"],0],
+["پیامبر اسلام چه نام داشت؟",["حضرت موسی (ع)","حضرت محمد (ص)","حضرت عیسی (ع)","حضرت نوح (ع)"],1],
+["قرآن را چه کسی بر پیامبر اسلام نازل کرد؟",["فرشته جبرئیل","فرشته میکائیل","حضرت آدم","حضرت ابراهیم"],0],
+["پیش از غذا خوردن بهتر است چه کنیم؟",["دست‌ها را بشوییم","بازی کنیم","غذا را هدر بدهیم","ظرف را کثیف کنیم"],0],
+["وقتی کسی به ما کمک می‌کند، چه می‌گوییم؟",["متشکرم","برو","هیچ‌چیز","نمی‌دانم"],0],
+["کدام کار نشانه مهربانی است؟",["کمک به دیگران","مسخره کردن","آزار دوستان","دروغ گفتن"],0],
+["مسلمانان هنگام نماز رو به کدام سو می‌ایستند؟",["قبله","شمال","شرق","هر طرف"],0],
+["نام مادر حضرت عیسی (ع) چیست؟",["حضرت مریم (س)","حضرت آسیه (س)","حضرت خدیجه (س)","حضرت فاطمه (س)"],0],
+["وقتی قرآن می‌خوانیم، بهتر است چگونه باشیم؟",["با احترام و دقت","با سروصدا","در حال بازی و بی‌توجهی","با عجله و بی‌دقتی"],0],
+["یکی از خوبی‌هایی که از پیامبران یاد می‌گیریم چیست؟",["راست‌گویی","بدقولی","آزار دیگران","ناسپاسی"],0]
+]}
+];
+let stage=0,index=0,score=0,stageScores=[0,0,0,0],unlocked=0,answered=false;
+function show(id){["home","game","result"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+function showHome(){show("home")}
+function startStage(s){if(s>unlocked)return;stage=s;index=0;stageScores[s]=0;show("game");render()}
+function render(){let q=stages[stage].qs[index];answered=false;document.getElementById("stageName").textContent=stages[stage].title;document.getElementById("counter").textContent=`پرسش ${index+1} از ۱۰`;document.getElementById("scoreNow").textContent=`امتیاز این مرحله: ${stageScores[stage]}`;document.getElementById("bar").style.width=`${index*10}%`;document.getElementById("question").textContent=q[0];document.getElementById("feedback").textContent="";document.getElementById("next").classList.add("hidden");let box=document.getElementById("answers");box.innerHTML="";q[1].forEach((a,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=`${["الف","ب","ج","د"][i]}) ${a}`;b.onclick=()=>choose(i,b);box.appendChild(b)});document.querySelectorAll(".footer").forEach(x=>x.style.display="block")}
+function choose(i,btn){if(answered)return;answered=true;let q=stages[stage].qs[index],correct=q[2];document.querySelectorAll(".answer").forEach((b,j)=>{b.disabled=true;if(j===correct)b.classList.add("correct")});if(i===correct){stageScores[stage]++;score++;document.getElementById("feedback").textContent="آفرین! پاسخ درست است 🌟";}else{btn.classList.add("wrong");document.getElementById("feedback").textContent=`پاسخ درست: ${q[1][correct]}؛ دفعه بعد بهتر می‌شود!`;}document.getElementById("scoreNow").textContent=`امتیاز این مرحله: ${stageScores[stage]}`;document.getElementById("next").textContent=index===9?"دیدن نتیجه مرحله":"پرسش بعدی ←";document.getElementById("next").classList.remove("hidden")}
+function nextQuestion(){if(index<9){index++;render()}else{showResult()}}
+function showResult(){show("result");let n=stageScores[stage];document.getElementById("resultTitle").textContent=n>=8?"آفرین، ستاره دانایی! 🌟":n>=5?"خیلی خوب تلاش کردی! 🍎":"تلاش خوبی بود؛ با تمرین بهتر می‌شوی! 💚";document.getElementById("resultScore").textContent=`${n} از ۱۰`;document.getElementById("resultText").textContent=`امتیاز کل تا اینجا: ${score} از ${(stage+1)*10}`;let c=document.getElementById("continue");if(stage<3){unlocked=Math.max(unlocked,stage+1);c.textContent="رفتن به مرحله بعد";c.style.display="block"}else{c.textContent="پایان بازی";c.style.display="none";document.getElementById("resultText").textContent+=` — امتیاز نهایی: ${score} از ۴۰`}}
+function continueGame(){if(stage<3)startStage(stage+1)}
+</script>
+</body></html>
